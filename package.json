@@ -1,0 +1,7 @@
+{
+  "name": "bipenggou-birthday",
+  "private": true, "license": "MIT",
+  "version": "1.0.0",
+  "scripts": { "start": "node server.js", "build": "node pack.js" }
+}
+

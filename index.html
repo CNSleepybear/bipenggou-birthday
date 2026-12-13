@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7e6cb">
+<meta name="description" content="在毕棚沟的雪山和彩林间漫游，收集三张明信片，在湖边许下生日愿望。支持自定义照片、文字和离线导出。">
+<title>毕棚沟 · 和你再走一次</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext x='0' y='32' font-size='34'%3E🍁%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="gift.css">
+</head>
+<body data-phase="intro">
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12c5-9 16-9 21 0-5 9-16 9-21 0Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+ <symbol id="pair" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="3"/><path d="M2 20v-2a6 5 0 0 1 12 0v2m1-6c4-1 7 1 7 5"/></symbol>
+ <symbol id="mountains" viewBox="0 0 76 44">
+   <circle cx="50" cy="11" r="7" stroke="none" fill="#e7844d"/>
+   <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.9">
+    <path d="M2 34l17-20 6 6L36 5l11 16 6-5 19 18M12 33l8-7 7 4 7-8 11 9 5-5 13 8M24 22l-7 10m29-11 6 7M29 15l4 3 4-4 4 4 2-2M18 37q14-2 39 0m-29 4 18 .1"/>
+   </g>
+ </symbol>
+ <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.7" rx="3" ry="2.45"/><ellipse cx="17" cy="15.7" rx="3" ry="2.45"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="M5 18c0-6 3-12 10-14l6-1-1 6-5 2 4 .5c-2 5-6 7-14 6.5L2.5 21M5 18l8-8"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-6 7 6-7 6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-2v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14M5 8l4 .6M5 12l4 .6"/></symbol>
+ <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/></symbol>
+ <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></symbol>
+ <symbol id="plane" viewBox="0 0 26 26"><path d="m2 10 22-7-7.5 20-5.2-8.1L2 10Zm9.3 4.9L24 3M11 15l-1 6 4-3"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-3 5.4 5.4 0 0 1 10 3c0 6-7 10-10 13Z"/></symbol>
+ <symbol id="cam" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+<main id="world" hidden>
+ <canvas id="stage" aria-label="牵着手沿湖边栈道漫游，拖动环顾，点路面行走"></canvas>
+ <div id="flat" hidden></div>
+ <div class="vignette"></div>
+ <div id="walk-ui">
+   <button id="beacon" hidden><span id="beacon-label"></span><b><svg><use href="#mail"/></svg></b></button>
+   <nav id="trail" aria-label="漫游路线"><button data-stop="0">龙王海</button><i></i><button data-stop="1">红石滩</button><i></i><button data-stop="2">磐羊湖</button></nav>
+   <div class="actions" id="travel">
+    <button class="primary" id="go"><svg><use href="#mail"/></svg><span></span><svg><use href="#arrow"/></svg></button>
+    <p id="walk-help"></p>
+   </div>
+   <div class="tools">
+    <button class="round" id="view-button" aria-label="第一人称视角" title="第一人称视角 (C)"><svg><use href="#eye"/></svg></button>
+    <button class="round" id="compass-button" aria-label="视角回正" title="视角回正"><svg><use href="#compass"/></svg></button>
+    <button class="round" id="camera-button" aria-label="拍照留念" title="拍照留念"><svg><use href="#cam"/></svg></button>
+   </div>
+   <div id="step-controls"><button class="round" data-step="1" aria-label="向前走"><svg><use href="#arrow"/></svg></button><button class="round" data-step="-1" aria-label="向后走"><svg><use href="#arrow"/></svg></button></div>
+ </div>
+</main>
+<section id="intro" aria-label="生日礼物">
+ <div class="cover"></div>
+ <div id="shine" aria-hidden="true"></div>
+ <div class="hero">
+  <svg class="script" viewBox="0 0 324 74" aria-label="Happy Birthday" role="img">
+   <g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 45Q16 46 26 19C31 4 25 12 22 21L12 51M10 36Q29 32 42 29M45 16C51 5 48 6 43 14Q31 36 31 47C31 55 39 46 44 40
+    M55 35C53 28 42 37 42 45C42 54 56 35 57 33C49 50 54 51 64 37L69 29Q53 77 53 66C53 57 75 20 78 33C79 40 70 51 68 45Q78 48 87 30L89 28Q73 77 73 64C73 55 96 18 98 32C98 39 88 51 88 44Q98 48 107 29C96 53 110 42 119 27Q101 78 97 61C94 50 121 44 133 32"/>
+    <path d="M132 26C142 13 178 5 166 23C161 30 139 34 146 31C155 27 173 29 164 40C157 50 129 50 141 42M157 13L139 50
+    M165 43Q178 32 176 30C163 55 179 42 185 31Q189 24 184 28Q180 33 193 29C182 51 195 40 201 31L214 9Q183 66 210 35M195 26l23-3M206 43L226 8L210 38Q227 20 223 32C216 47 228 38 233 31
+    M244 28C239 22 226 38 232 41C239 42 259 1 254 8C233 46 243 46 252 31M262 28C257 22 246 37 251 40C255 42 263 27 265 26C253 50 270 37 275 26C262 55 280 32 285 24C279 43 267 71 263 58C260 46 288 42 298 30"/>
+    <path d="M302 29C292 16 308 14 307 25C317 7 328 19 302 35L299 27M145 59Q190 48 241 47m-77 13q24-5 53-6"/>
+   </g>
+   <circle cx="179.5" cy="21.5" r="1.8" fill="currentColor"/>
+  </svg>
+  <h1><img src="assets/valley/title.webp" alt="毕棚沟"><span class="seal">重<br>游</span></h1>
+  <div class="roman">BIPENGGOU</div>
+  <p><span id="greeting">亲爱的，生日快乐。</span><br>我们再一起走走那天的路吧。</p>
+  <button id="begin-button" class="primary"><svg><use href="#plane"/></svg>一起出发<svg><use href="#arrow"/></svg></button>
+ </div>
+ <button id="customize-button" class="round" title="定制礼物" aria-label="定制礼物"><svg><use href="#pen"/></svg></button>
+</section>
+<header>
+ <div class="place">
+  <svg class="logo" viewBox="0 0 76 44"><use href="#mountains"/></svg>
+  <div><strong id="location">四川 · 理县</strong><small id="region">SICHUAN, CHINA</small></div>
+ </div>
+ <div class="buttons">
+  <button id="book-button" class="round" aria-label="旅行手记" title="旅行手记" hidden><svg><use href="#book"/></svg><i id="count"></i></button>
+  <button id="sound-button" class="round" aria-pressed="false" aria-label="打开音乐" title="打开音乐"><svg><use href="#note"/></svg><span><i></i><i></i><i></i><i></i><i></i></span></button>
+  <button id="screen-button" class="round" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+ </div>
+</header>
+<section id="wish-layer" hidden>
+ <div class="wish-text"><small>MAKE A WISH</small><h2>许个愿吧</h2><p>这一次，雪山也替你保密。</p></div>
+ <button id="wish-button" class="primary" aria-label="长按吹灭蜡烛"><svg><use href="#heart"/></svg><span>长按吹灭蜡烛</span></button>
+</section>
+<dialog id="memory-dialog" class="paper">
+ <button id="memory-close" class="round x" aria-label="关闭明信片"><svg><use href="#close"/></svg></button>
+ <div id="memory-view"></div>
+ <div class="words">
+  <small id="memory-number"></small>
+  <h2 id="memory-title"></h2><p id="memory-note"></p>
+  <button class="primary" id="collect-memory"></button>
+ </div>
+</dialog>
+<dialog id="album" class="paper">
+ <button class="round x" data-close aria-label="关闭手记"><svg><use href="#close"/></svg></button>
+ <small>OUR JOURNEY</small><h2>旅行手记</h2>
+ <canvas id="map" width="920" height="250" aria-label="栈道位置图，爱心代表我们，点击地点自动前往"></canvas>
+ <div id="stops"></div>
+ <p id="instructions"></p>
+ <button class="link" id="home">回到封面</button>
+</dialog>
+<section id="letter-layer" hidden>
+ <article class="paper">
+  <div class="photos"><div id="letter-main-photo"></div><div id="strip"></div></div>
+  <div class="letter-copy">
+   <small>HAPPY BIRTHDAY</small>
+   <h2 id="letter-title"></h2>
+   <p id="letter-message"></p>
+   <p id="letter-signature"></p>
+   <div class="row"><button id="replay-button" class="primary">再走一次</button><button id="wish-again-button" class="link">再许个愿</button></div>
+  </div>
+ </article>
+</section>
+<dialog id="customizer" class="paper">
+ <button class="round x" data-close aria-label="关闭定制面板"><svg><use href="#close"/></svg></button>
+ <form id="customizer-form">
+  <small>FOR MY LOVE</small><h2>定制这份礼物</h2>
+  <div class="inputs"><label>她的称呼<input id="input-name" maxlength="16" required></label><label>你的落款<input id="input-from" maxlength="24" required></label></div>
+  <label>生日信<textarea id="input-message" maxlength="1800" required rows="5"></textarea></label>
+  <div>沿途的明信片 · 点击插画换成你们的照片</div>
+  <div id="photo-fields"></div>
+  <p>照片只在本机处理。保存仅对当前浏览器生效，导出的礼物包含照片和文字，可离线打开。</p>
+  <div class="row">
+   <button type="submit" class="primary">保存</button>
+   <button type="button" class="secondary" id="export-gift">导出礼物 HTML</button>
+   <button type="button" class="link" id="export-config">导出配置</button>
+   <button type="button" class="link" id="reset-config">恢复默认</button>
+  </div>
+  <output role="status"></output>
+ </form>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script src="config.js"></script>
+<script src="pack.js"></script>
+<script type="module" src="gift.js"></script>
+</body>
+</html>

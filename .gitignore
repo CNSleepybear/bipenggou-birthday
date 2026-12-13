@@ -1,0 +1,9 @@
+node_modules/
+*.html
+!index.html
+*.local.*
+.env*
+.DS_Store
+Thumbs.db
+*.log
+tests/output/
